@@ -1,8 +1,9 @@
 # ADR 0001: Platform Selection for *Retake the Kingdom*
 
-- **Status:** Proposed (pending owner confirmation on #6)
-- **Date:** 2026-12-29
+- **Status:** Accepted in principle (platform, decoupled headless architecture, and 2D top-down / isometric-ready view confirmed on #6; rendering library and optional desktop packaging pending)
+- **Date:** 2026-12-29 (updated 2026-12-30)
 - **Issue:** Refs #6
+- **Wiki:** [`wiki/Architecture.md`](../../wiki/Architecture.md)
 - **License Context:** [GNU General Public License v3.0](../../LICENSE) (see [README.md](../../README.md))
 
 > **Note:** Licensing observations in this ADR are engineering guidance based on publicly published license terms, not legal advice.
@@ -53,12 +54,13 @@ Within the recommended browser-based option, the rendering layer can be selected
 | **Plain HTML5 Canvas 2D** | Browser built-in (zero deps) | Zero dependencies, trivial setup, great for quick maze/barricade/pathfinding prototypes and inspecting state. | CPU-bound on complex scenes; dynamic subterranean lighting, soft fog-of-war shaders, and large particle/unit counts take far more manual optimization than WebGL. | Early throwaway prototypes or a minimalist stylized ASCII/vector aesthetic. |
 | **Three.js** | MIT | Mature 3D WebGL/WebGPU library for true 3D or tilted isometric cavern views with dynamic point lights and shadows. | Substantially higher asset, camera, picking, and performance complexity (3D models, rigging, shaders) than 2D sprites/tiles. | Only if the owner wants a 3D or true-3D-lit diorama presentation instead of 2D top-down/2.5D sprites. |
 
-## Decision (Proposed)
+## Decision
 
 Adopt a **Browser-based architecture** built with:
 
 - **Language & Build Tooling:** **TypeScript** (Apache-2.0) + **Vite** (MIT)
 - **Architecture:** A **decoupled headless simulation core** paired with a thin **2D WebGL/Canvas rendering layer** (recommended default: **Phaser 4** or **PixiJS v8**, both MIT — pending owner confirmation below) and an **HTML/CSS overlay** for strategy UI/HUD panels.
+- **View & Projection (confirmed on #6, 2026-12-30):** Target **2D top-down** for v1, while keeping simulation/world coordinates **projection-agnostic** so an **isometric view** can be added or switched later as a pure rendering/input coordinate-transform change without rewriting game logic.
 - **Hosting & Local Play:** Static build (`dist/`) deployable to static hosts such as **GitHub Pages** for effortless sharing, playable locally via `npm run dev` or any local static server (with optional PWA offline caching and optional **Tauri** or **Electron** desktop packaging if native installers are later desired).
 - **Testing:** **Vitest** (MIT) for fast deterministic headless simulation tests and **Playwright** (Apache-2.0) for browser smoke/integration checks in GitHub Actions.
 
@@ -68,7 +70,7 @@ Adopt a **Browser-based architecture** built with:
 2. **Clean GPLv3 alignment:** Every proposed dependency is permissively licensed (MIT or Apache-2.0) and cleanly compatible with distributing *Retake the Kingdom* under GPLv3—unlike Unity's proprietary runtime.
 3. **Ideal fit for the game design:** A subterranean maze RTS centered on narrow chokepoints, barricade territory expansion, fog-of-war lighting transitions, tribute-driven reinforcement timers, and tactical squad control thrives in 2D WebGL with crisp HTML/CSS strategy UI panels.
 4. **Best contributor and CI ergonomics:** Plain-text TypeScript files, fast GitHub Actions CI without proprietary license keys, easy code reviews, and zero multi-GB editor barriers.
-5. **Preserves future flexibility:** Keeping the simulation headless ensures the rendering layer can be upgraded or swapped (e.g., Canvas → PixiJS/Phaser → Three.js) and native desktop wrappers (Tauri/Electron) can be added without rewriting gameplay rules.
+5. **Preserves future flexibility:** Keeping the simulation headless and projection-agnostic ensures the view projection or rendering layer can evolve (e.g., 2D top-down → isometric, Canvas → PixiJS/Phaser → Three.js) and native desktop wrappers (Tauri/Electron) can be added without rewriting gameplay rules.
 
 ### Architecture Guardrails
 
@@ -79,6 +81,7 @@ Regardless of which rendering library is selected, implementation should adhere 
 3. **Client-side persistence & portability:** Store autosaves and save slots locally in **IndexedDB**, paired with versioned **JSON export/import** so players can back up, archive, or transfer campaigns between browsers or local/hosted instances with zero backend dependency.
 4. **Optional worker offloading:** Keep simulation inputs/outputs serializable (command queue in, snapshot/event delta out) so heavy pathfinding or large-scale late-game raids can move into a Web Worker later without refactoring gameplay code.
 5. **Thin UI boundary:** Render world visuals (tunnels, lighting, fog of war, units, barricades, projectiles) on the WebGL/Canvas surface and strategy HUD elements (resource/tribute meters, Vardun dispatch countdown, build menus, alerts, accessibility controls) in lightweight HTML/CSS bound to throttled state snapshots.
+6. **Projection-agnostic coordinates:** Store all tile, barricade, unit, and pathfinding positions in canonical logical grid coordinates `(x, y)` inside the simulation core. Keep `worldToScreen` / `screenToWorld` projection math, hit-testing/picking, depth sorting, and tile/sprite orientation strictly inside the rendering adapter so switching between **2D top-down** and **isometric** (e.g., 2:1 diamond) never touches simulation logic.
 
 ## Consequences
 
@@ -99,13 +102,13 @@ Regardless of which rendering library is selected, implementation should adhere 
 
 ## Open Questions for Owner Confirmation
 
-Before moving this ADR from **Proposed** to **Accepted** and scaffolding the project, please confirm on #6:
+The core platform choice (**browser-based TypeScript + Vite** with a decoupled headless simulation) and presentation choice (**2D top-down** for v1, projection-agnostic for an optional **isometric** view later) are agreed on #6. Before finalizing this ADR to **Accepted** and scaffolding the project, please confirm:
 
-1. **2D vs. 3D presentation:** Should v1 target **2D top-down / angled 2.5D** (recommended for clarity in tight maze chokepoints and lighter art/asset scope), or would you prefer **3D** (e.g., Three.js)?
+1. ~~**2D vs. 3D presentation:**~~ **Resolved (2026-12-30 on #6):** Target **2D top-down** for v1, keeping simulation coordinates projection-agnostic so an **isometric view** can be added or switched later without rewriting game logic.
 2. **Rendering framework preference:** Within 2D browser rendering, do you prefer:
    - **Phaser 4** (batteries-included: scenes, audio, tilemaps, cameras, particles out of the box),
    - **PixiJS v8** (lean, high-control WebGL/WebGPU renderer paired with our headless sim core), or
    - **Plain HTML5 Canvas 2D** (minimal zero-dependency prototype first)?
 3. **Native desktop packaging for v1:** Is browser + local static server (and optional PWA offline mode) sufficient for v1, or do you want a **Tauri** / **Electron** standalone desktop executable configured early?
 
-*(Note: Editing `wiki/Home.md` is intentionally deferred until this decision is accepted, so merging this ADR will not trigger `.github/workflows/sync-wiki.yml` prematurely.)*
+*(Note: [`wiki/Architecture.md`](../../wiki/Architecture.md) mirrors this decision for the GitHub Wiki and is linked from [`wiki/Home.md`](../../wiki/Home.md). Merging this change to `main` will trigger `.github/workflows/sync-wiki.yml` to publish both wiki pages.)*
