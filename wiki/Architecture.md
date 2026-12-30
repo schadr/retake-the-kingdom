@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** Platform direction and view strategy agreed on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6); rendering library and optional desktop packaging are still pending confirmation.  
+> **Status:** Accepted — all initial platform decisions finalized on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6) (`2026-12-30`).  
 > **Source ADR:** [ADR 0001: Platform Selection](https://github.com/schadr/retake-the-kingdom/blob/main/docs/adr/0001-platform-selection.md)  
 > **Back to:** [Home](Home)
 
@@ -10,11 +10,11 @@ This page summarizes the technical architecture and platform decisions for **Ret
 
 ## Platform Selection
 
-**Chosen platform:** **Browser-based** application built with **TypeScript** and **Vite**, deploying to static files (`dist/`).
+**Chosen platform:** **Browser-based** application built with **TypeScript**, **Vite**, and **PixiJS v8**, deploying to static files (`dist/`).
 
 | Platform | Summary | Why Chosen / Rejected |
 | :--- | :--- | :--- |
-| **Browser-based (TS + Vite)** | Static web app with a decoupled headless simulation core, 2D Canvas/WebGL rendering layer, and HTML/CSS HUD overlay. | **Chosen.** Easiest hosting (GitHub Pages or any static server), trivial local/offline play (`npm run dev`, static server, optional PWA or desktop wrapper), clean GPLv3 license compatibility, and a natural fit for a 2D chokepoint RTS with strategy HUD panels. |
+| **Browser-based (TS + Vite + PixiJS v8)** | Static web app with a decoupled headless simulation core, **PixiJS v8** WebGL/WebGPU rendering layer, and HTML/CSS HUD overlay. | **Chosen.** Easiest hosting (GitHub Pages or any static server), trivial local/offline play (`npm run dev` or local static server for v1; optional PWA or desktop wrapper later), clean GPLv3 license compatibility, and a natural fit for a 2D chokepoint RTS with strategy HUD panels. |
 | **Unity (C#)** | Proprietary engine exporting to WebGL/WASM and native desktop builds. | **Not chosen.** Heavy WebGL bundles and proprietary editor overhead; more importantly, the closed-source Unity Runtime introduces GPLv3 redistribution conflicts. |
 | **Java-based (Swing/JavaFX or libGDX)** | Desktop JVM stack (similar to *FreeCol*). | **Not chosen.** Poor web-hosting story (desktop installers for Swing/JavaFX; GWT/TeaVM friction for libGDX) and weaker ergonomics for real-time lighting/HUD effects compared to modern web tooling. |
 
@@ -36,7 +36,7 @@ flowchart TD
     end
 
     subgraph Views["Swappable View Layer"]
-        Adapter["Projection and Rendering Adapter"]
+        Adapter["Projection and Rendering Adapter (PixiJS v8)"]
         Adapter --> TopDown["2D Top-Down View (v1)"]
         Adapter -.->|"Future Option"| Iso["Isometric 2:1 Diamond View"]
     end
@@ -84,8 +84,8 @@ Version 1 targets a **2D top-down** view for clarity in tight maze chokepoints a
 | **Build & Dev Server** | Vite | MIT | Selected |
 | **Unit Testing** | Vitest | MIT | Selected |
 | **Browser E2E Testing** | Playwright | Apache-2.0 | Selected |
-| **2D Rendering Layer** | Phaser 4 / PixiJS v8 / Plain Canvas 2D | MIT / MIT / Built-in | **Pending selection** |
-| **Optional Desktop Wrapper** | Tauri or Electron | MIT/Apache-2.0 / MIT | **Pending decision** |
+| **2D Rendering Layer** | PixiJS v8 | MIT | Selected |
+| **Optional Desktop Wrapper** | Tauri or Electron | MIT/Apache-2.0 / MIT | Deferred (browser + local static server for v1) |
 
 ---
 
@@ -98,14 +98,11 @@ Version 1 targets a **2D top-down** view for clarity in tight maze chokepoints a
 
 ---
 
-## Open / Pending Decisions
+## Finalized Decisions
 
-These remaining implementation details are tracked on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6):
+All initial platform decisions were confirmed on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6) (`2026-12-30`):
 
-1. **2D rendering library:**
-   - **Phaser 4** (MIT) — batteries-included 2D game framework (scenes, audio, tilemaps, cameras, particles).
-   - **PixiJS v8** (MIT) — lean WebGL/WebGPU renderer with minimal opinions, pairing cleanly with a strict headless simulation.
-   - **Plain HTML5 Canvas 2D** (built-in, zero deps) — minimal starting point for an early prototype before adopting WebGL.
-2. **Desktop packaging for v1:**
-   - **Browser + local static server (+ optional PWA offline caching)** for v1, or
-   - **Tauri / Electron** native desktop executables configured early.
+- **Platform & Stack:** Browser-based **TypeScript + Vite** with a decoupled headless fixed-timestep simulation core, HTML/CSS HUD overlay, and client-side **IndexedDB + JSON export/import** saves.
+- **View & Projection:** **2D top-down** for v1, keeping simulation coordinates projection-agnostic so an **isometric view** can be added or switched later purely inside the rendering adapter.
+- **2D Rendering Library:** **PixiJS v8** (MIT) — lean WebGL/WebGPU renderer selected for its strong fit with complex, decoupled-simulation 2D games and custom view projections.
+- **v1 Delivery / Packaging:** **Browser + local static server** for v1; optional PWA offline caching and **Tauri / Electron** desktop packaging are deferred unless needed later.
