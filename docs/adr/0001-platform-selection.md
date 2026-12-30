@@ -1,6 +1,6 @@
 # ADR 0001: Platform Selection for *Retake the Kingdom*
 
-- **Status:** Accepted in principle (platform, decoupled headless architecture, and 2D top-down / isometric-ready view confirmed on #6; rendering library and optional desktop packaging pending)
+- **Status:** Accepted in principle (platform, decoupled headless architecture, 2D top-down / isometric-ready view, and browser + local static server for v1 confirmed on #6; only 2D rendering library pending)
 - **Date:** 2026-12-29 (updated 2026-12-30)
 - **Issue:** Refs #6
 - **Wiki:** [`wiki/Architecture.md`](../../wiki/Architecture.md)
@@ -61,7 +61,7 @@ Adopt a **Browser-based architecture** built with:
 - **Language & Build Tooling:** **TypeScript** (Apache-2.0) + **Vite** (MIT)
 - **Architecture:** A **decoupled headless simulation core** paired with a thin **2D WebGL/Canvas rendering layer** (recommended default: **Phaser 4** or **PixiJS v8**, both MIT — pending owner confirmation below) and an **HTML/CSS overlay** for strategy UI/HUD panels.
 - **View & Projection (confirmed on #6, 2026-12-30):** Target **2D top-down** for v1, while keeping simulation/world coordinates **projection-agnostic** so an **isometric view** can be added or switched later as a pure rendering/input coordinate-transform change without rewriting game logic.
-- **Hosting & Local Play:** Static build (`dist/`) deployable to static hosts such as **GitHub Pages** for effortless sharing, playable locally via `npm run dev` or any local static server (with optional PWA offline caching and optional **Tauri** or **Electron** desktop packaging if native installers are later desired).
+- **Hosting & Local Play (confirmed on #6, 2026-12-30):** Static build (`dist/`) deployable to static hosts such as **GitHub Pages** for effortless sharing, playable locally via `npm run dev` or any local static server for v1. Optional PWA offline caching and native desktop wrappers (**Tauri** or **Electron**) are deferred unless needed later.
 - **Testing:** **Vitest** (MIT) for fast deterministic headless simulation tests and **Playwright** (Apache-2.0) for browser smoke/integration checks in GitHub Actions.
 
 ### Why This Option Wins
@@ -102,13 +102,13 @@ Regardless of which rendering library is selected, implementation should adhere 
 
 ## Open Questions for Owner Confirmation
 
-The core platform choice (**browser-based TypeScript + Vite** with a decoupled headless simulation) and presentation choice (**2D top-down** for v1, projection-agnostic for an optional **isometric** view later) are agreed on #6. Before finalizing this ADR to **Accepted** and scaffolding the project, please confirm:
+The core platform choice (**browser-based TypeScript + Vite** with a decoupled headless simulation), presentation choice (**2D top-down** for v1, projection-agnostic for an optional **isometric** view later), and v1 delivery (**browser + local static server**) are agreed on #6. Before finalizing this ADR to **Accepted** and scaffolding the project, please confirm:
 
 1. ~~**2D vs. 3D presentation:**~~ **Resolved (2026-12-30 on #6):** Target **2D top-down** for v1, keeping simulation coordinates projection-agnostic so an **isometric view** can be added or switched later without rewriting game logic.
 2. **Rendering framework preference:** Within 2D browser rendering, do you prefer:
    - **Phaser 4** (batteries-included: scenes, audio, tilemaps, cameras, particles out of the box),
    - **PixiJS v8** (lean, high-control WebGL/WebGPU renderer paired with our headless sim core), or
    - **Plain HTML5 Canvas 2D** (minimal zero-dependency prototype first)?
-3. **Native desktop packaging for v1:** Is browser + local static server (and optional PWA offline mode) sufficient for v1, or do you want a **Tauri** / **Electron** standalone desktop executable configured early?
+3. ~~**Native desktop packaging for v1:**~~ **Resolved (2026-12-30 on #6):** **Browser + local static server** is sufficient for v1; optional PWA offline caching and **Tauri** / **Electron** desktop packaging are deferred unless needed later.
 
 *(Note: [`wiki/Architecture.md`](../../wiki/Architecture.md) mirrors this decision for the GitHub Wiki and is linked from [`wiki/Home.md`](../../wiki/Home.md). Merging this change to `main` will trigger `.github/workflows/sync-wiki.yml` to publish both wiki pages.)*

@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** Platform direction and view strategy agreed on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6); rendering library and optional desktop packaging are still pending confirmation.  
+> **Status:** Platform direction, view strategy, and v1 delivery (browser + local static server) agreed on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6); only the 2D rendering library is still pending confirmation.  
 > **Source ADR:** [ADR 0001: Platform Selection](https://github.com/schadr/retake-the-kingdom/blob/main/docs/adr/0001-platform-selection.md)  
 > **Back to:** [Home](Home)
 
@@ -85,7 +85,7 @@ Version 1 targets a **2D top-down** view for clarity in tight maze chokepoints a
 | **Unit Testing** | Vitest | MIT | Selected |
 | **Browser E2E Testing** | Playwright | Apache-2.0 | Selected |
 | **2D Rendering Layer** | Phaser 4 / PixiJS v8 / Plain Canvas 2D | MIT / MIT / Built-in | **Pending selection** |
-| **Optional Desktop Wrapper** | Tauri or Electron | MIT/Apache-2.0 / MIT | **Pending decision** |
+| **Optional Desktop Wrapper** | Tauri or Electron | MIT/Apache-2.0 / MIT | Deferred (browser + local static server for v1) |
 
 ---
 
@@ -100,12 +100,11 @@ Version 1 targets a **2D top-down** view for clarity in tight maze chokepoints a
 
 ## Open / Pending Decisions
 
-These remaining implementation details are tracked on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6):
+Tracked on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6):
 
-1. **2D rendering library:**
-   - **Phaser 4** (MIT) — batteries-included 2D game framework (scenes, audio, tilemaps, cameras, particles).
-   - **PixiJS v8** (MIT) — lean WebGL/WebGPU renderer with minimal opinions, pairing cleanly with a strict headless simulation.
-   - **Plain HTML5 Canvas 2D** (built-in, zero deps) — minimal starting point for an early prototype before adopting WebGL.
-2. **Desktop packaging for v1:**
-   - **Browser + local static server (+ optional PWA offline caching)** for v1, or
-   - **Tauri / Electron** native desktop executables configured early.
+1. **2D rendering library (open):**
+   - **Phaser 4** (MIT) — most widely used open-source *game framework* on GitHub; batteries-included (scenes, audio, tilemaps, cameras, particles).
+   - **PixiJS v8** (MIT) — widely used lean WebGL/WebGPU renderer (large overall ecosystem including non-game web apps), pairing cleanly with a strict headless simulation and custom view projections.
+   - **Plain HTML5 Canvas 2D** (built-in, zero deps) — common in custom-engine strategy/base-building games and minimal prototypes; dynamic lighting/fog shaders require more manual work later.
+
+*(Resolved on [Issue #6](https://github.com/schadr/retake-the-kingdom/issues/6): **2D top-down** view for v1 with a projection-agnostic core ready for **isometric** later; **browser + local static server** for v1, with optional PWA or Tauri/Electron packaging deferred.)*
