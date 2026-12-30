@@ -21,19 +21,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Clone wiki repository
         run: |
-          git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-repo
+          git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "${RUNNER_TEMP}/wiki-repo"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Copy wiki pages
         run: |
-          cp -R wiki/. wiki-repo/
+          cp -R wiki/. "${RUNNER_TEMP}/wiki-repo/"
 
       - name: Commit and push wiki changes
-        working-directory: wiki-repo
+        working-directory: ${{ runner.temp }}/wiki-repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
