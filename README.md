@@ -2,18 +2,48 @@
 
 A subterranean dwarven real-time strategy (RTS), base-building, and exploration game built with TypeScript, Vite, and PixiJS v8.
 
-## Quick Start
+## How to Start the Game
 
-> **Note:** The initial project scaffold, scripts, and dependencies are introduced in [PR #12](https://github.com/schadr/retake-the-kingdom/pull/12) (#9). Until PR #12 is merged into `main`, check out `feat/starting-page` to run these commands.
+**Prerequisites:** [Node.js](https://nodejs.org/) `>=22.12.0` (CI uses Node `22`), `npm`, Git, and a modern web browser with JavaScript enabled.
 
-**Prerequisites:** [Node.js](https://nodejs.org/) `>=22.12.0` (CI uses Node `22`), `npm`, and Git.
+### 1. Clone and install dependencies
 
 ```bash
 git clone https://github.com/schadr/retake-the-kingdom.git
 cd retake-the-kingdom
 npm install
-npm run dev        # Start local dev server (default: http://localhost:5173)
 ```
+
+### 2. Launch locally
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+Open the URL printed in your terminal (default: `http://localhost:5173`; if port `5173` is already in use, Vite automatically selects the next available port).
+
+### 3. Or build and preview the static bundle
+
+To build the static bundle into `dist/` and serve it locally:
+
+```bash
+npm run build
+npm run preview
+```
+
+Open the URL printed in your terminal (default: `http://localhost:4173`; Vite automatically selects another port if `4173` is busy).
+
+### Starting Page Menu
+
+When the game loads in your browser, you will see the **Retake the Kingdom** starting page with three menu options (navigate with a mouse or `↑` / `↓` and `Enter`; press `Esc` to return to the main menu):
+
+- **New Game** — Set an optional expedition name and campaign seed (or click **Randomize**) and enter the forward camp shell outside Vardun's Gates.
+- **Load Game** — Resume saved expeditions stored locally in IndexedDB (or session memory fallback), delete saves, or import/export versioned JSON backups.
+- **Settings** — Adjust **Master Volume**, **Mute Audio**, **Reduced Motion**, and **High-Contrast UI** (and view the current `2D Top-Down` display mode and renderer status).
+
+## Development & Verification
 
 Verify types, tests, and the production build:
 
