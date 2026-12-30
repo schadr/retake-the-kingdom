@@ -105,3 +105,9 @@ Because every dwarf sent from Vardun is valuable and cannot be replaced instantl
 2. **Meaningful Reinforcements:** Receiving units from Vardun based on mined tribute makes every character feel precious and ties exploration directly to army growth.
 3. **Incremental Reclamation:** Each new barricade pushed forward visually and mechanically transforms a dark, hostile labyrinth into lit, reclaimed dwarven territory.
 4. **Escalating Risk vs. Reward:** Deeper caverns offer richer gems, rarer ores, and lost holds—but awaken deadlier Terrors of the Deep and lengthen your supply lines.
+
+---
+
+## Documentation
+
+- [Architecture](Architecture) — Platform selection, high-level system architecture, and 2D top-down / isometric-ready view strategy.
