@@ -112,3 +112,4 @@ Because every dwarf sent from Vardun is valuable and cannot be replaced instantl
 
 - [Architecture](Architecture) — Platform selection, high-level system architecture, and 2D top-down / isometric-ready view strategy.
 - [Developer Guide](Developer-Guide) — Prerequisites, local setup, project structure, architecture guardrails, testing, CI, contributing, and troubleshooting.
+- [Windows Development](Windows-Development) — Windows 10/11 setup instructions (native PowerShell and WSL2 Ubuntu), verification commands, and troubleshooting.

@@ -1,7 +1,7 @@
 # Developer Guide
 
 > **Back to:** [Home](Home)  
-> **Related:** [Architecture](Architecture) · [ADR 0001: Platform Selection](https://github.com/schadr/retake-the-kingdom/blob/main/docs/adr/0001-platform-selection.md)  
+> **Related:** [Architecture](Architecture) · [Windows Development](Windows-Development) · [ADR 0001: Platform Selection](https://github.com/schadr/retake-the-kingdom/blob/main/docs/adr/0001-platform-selection.md)  
 > **License:** [GNU General Public License v3.0](https://github.com/schadr/retake-the-kingdom/blob/main/LICENSE) (`GPL-3.0-only`)
 
 This guide covers local development setup, repository layout, architecture guardrails, testing, CI, documentation publishing, licensing, and troubleshooting for **Retake the Kingdom**.
@@ -41,6 +41,8 @@ npm install
 
 Use `npm ci` instead of `npm install` when you want a clean, lockfile-exact install matching CI.
 
+> **Developing on Windows?** See [Windows Development](Windows-Development) for native Windows (PowerShell) and WSL2 (Ubuntu) setup steps, `winget` installation, line-ending/long-path settings, and Windows-specific troubleshooting.
+
 ### Available `npm` Scripts
 
 All scripts are defined in `package.json` (`"type": "module"`):
@@ -79,6 +81,7 @@ vitest.config.ts
 wiki/Architecture.md
 wiki/Developer-Guide.md
 wiki/Home.md
+wiki/Windows-Development.md
 src/
 ├── main.ts
 ├── persistence/
@@ -299,3 +302,4 @@ All bundled runtime dependencies and build/test tooling must use permissive, GPL
 | Static build fails to load assets under a subpath | Hosting path or dev proxy mismatch | Confirm `vite.config.ts` retains `base: './'` and that you built with `npm run build` rather than serving source files directly. |
 | Changes to `wiki/` do not appear on the GitHub Wiki | PR has not merged into `main`, or `Sync Wiki` workflow is still running / failed | Remember `.github/workflows/sync-wiki.yml` only triggers on pushes to `main` touching `wiki/**`. Check the repository's **Actions** tab for the `Sync Wiki` workflow run status. |
 | `tests/` or `typecheck` fails on missing `package.json` / scripts | Working on `main` before PR #12 merges | PR #12 (`feat/starting-page`) adds the initial scaffold. Check out `feat/starting-page` or pull `main` once PR #12 has been merged. |
+| PowerShell script policy, `&&` parser errors, CRLF diffs, long paths, or WSL2 `/mnt/c` slowness | Windows-specific shell, Git, or filesystem defaults | See [Windows Development](Windows-Development) for PowerShell, Git for Windows, antivirus/OneDrive, and WSL2 troubleshooting. |
