@@ -106,9 +106,14 @@ src/
     ├── index.ts
     └── startPage.ts
 tests/
+├── helpers/
+│   └── mockDom.ts
+├── main.test.ts
 ├── persistence.test.ts
+├── render.test.ts
 ├── sim-boundaries.test.ts
-└── sim.test.ts
+├── sim.test.ts
+└── ui.test.ts
 ```
 
 ### Key Files & Modules
@@ -129,9 +134,13 @@ tests/
 | `src/ui/startPage.ts` | Starting page overlay (`StartingPage`) consuming `src/sim` and `src/persistence`. |
 | `src/ui/icons.ts` | Inline SVG icon helpers (`createGateCrestSvg`, `createDiamondBulletSvg`). |
 | `src/styles/main.css` | Stylesheet for the HTML/CSS overlay and layout. |
+| `tests/helpers/mockDom.ts` | Lightweight strict-TypeScript DOM and browser globals mock helper for Node-based Vitest tests. |
 | `tests/sim-boundaries.test.ts` | Automated check verifying `src/sim/` contains zero DOM, Canvas, WebGL, PixiJS, persistence, render, or UI imports/globals. |
 | `tests/sim.test.ts` | Unit tests for coordinates, seeded PRNG determinism, settings validation, and campaign/save envelope validation. |
-| `tests/persistence.test.ts` | Unit tests for save serialization, `MemorySaveStore` fallback, and settings persistence. |
+| `tests/persistence.test.ts` | Unit tests for save serialization, `MemorySaveStore` and `IndexedDBSaveStore` behavior, and settings persistence. |
+| `tests/render.test.ts` | Unit tests for 2D top-down projection math and `mountBackdrop` PixiJS/fallback lifecycle. |
+| `tests/ui.test.ts` | Unit tests for inline SVG icons and `StartingPage` navigation, campaign, save/import/export, and settings UI flows. |
+| `tests/main.test.ts` | Unit tests for `src/main.ts` bootstrap wiring, OS reduced-motion preference handling, and `beforeunload` cleanup. |
 | `tsconfig.json` | Strict TypeScript compiler configuration (`noEmit: true`, bundler resolution). |
 | `vite.config.ts` | Vite build/server configuration (`base: './'`, `outDir: 'dist'`, ports `5173`/`4173`). |
 | `vitest.config.ts` | Vitest configuration (`environment: 'node'`, includes `tests/**/*.test.ts`). |
@@ -177,13 +186,18 @@ flowchart LR
 
 ### Unit Tests (Vitest)
 
-Tests run in a pure Node.js environment (`vitest.config.ts`: `environment: 'node'`, `include: ['tests/**/*.test.ts']`, `clearMocks: true`) with no browser or GPU required.
+**Unit tests are expected across the entire codebase:** all existing modules under `src/` (`src/sim/`, `src/persistence/`, `src/render/`, `src/ui/`, and `src/main.ts`) must maintain unit test coverage, and every new module, feature, bug fix, or behavioral change is expected to include or update Vitest unit tests under `tests/`.
 
-The initial test suite in PR #12 includes **3 test files / 16 tests**:
+Tests run in a pure Node.js environment (`vitest.config.ts`: `environment: 'node'`, `include: ['tests/**/*.test.ts']`, `clearMocks: true`) with no browser or GPU required. For modules that interact with PixiJS, the DOM, or browser APIs (`IndexedDB`, `localStorage`, `ResizeObserver`, `matchMedia`), mock those dependencies cleanly in tests (for example, using [`tests/helpers/mockDom.ts`](https://github.com/schadr/retake-the-kingdom/blob/main/tests/helpers/mockDom.ts) and Vitest mocks) rather than adding heavy browser runtime dependencies.
+
+The test suite includes **6 test files / 36 tests**:
 
 - `tests/sim-boundaries.test.ts` — Enforces the ADR 0001 boundary keeping `src/sim/` free of DOM, Canvas, WebGL, PixiJS, persistence, render, and UI imports/globals.
 - `tests/sim.test.ts` — Covers coordinates and top-down projection round-trip checks, Mulberry32 PRNG determinism, settings validation/clamping, and campaign/save envelope validation.
-- `tests/persistence.test.ts` — Covers JSON save serialization/parsing, `MemorySaveStore` fallback behavior, and settings persistence fallbacks.
+- `tests/persistence.test.ts` — Covers JSON save serialization/parsing, `MemorySaveStore` and `IndexedDBSaveStore` CRUD/fallback behavior, and settings persistence fallbacks.
+- `tests/render.test.ts` — Covers 2D top-down projection bounds/transforms and `mountBackdrop` PixiJS initialization, ticker animation, resize handling, WebGL context loss/restore, and headless/error fallbacks.
+- `tests/ui.test.ts` — Covers inline SVG icon generation and `StartingPage` keyboard navigation, new/load campaign flows, JSON import/export, error states, and settings controls.
+- `tests/main.test.ts` — Covers `src/main.ts` application bootstrap, OS `prefers-reduced-motion` detection, settings synchronization, storage fallback warnings, and `beforeunload` cleanup.
 
 Run tests locally with:
 
@@ -227,9 +241,9 @@ Note that the `sync-wiki` workflow runs separately when `wiki/**` changes are pu
 
 ## Contributing Workflow
 
-1. **Start from `main`:** Pull the latest `main` branch and create a descriptive feature or docs branch (for example, `feat/...`, `fix/...`, or `docs/...`). Never push directly to `main`.
+1. **Start from `main`:** Pull the latest `main` branch and create a descriptive feature or docs branch (for example, `feat/...`, `fix/...`, `test/...`, or `docs/...`). Never push directly to `main`.
 2. **Keep changes focused and small:** Match each branch and pull request to a single issue or cohesive change. Keep `src/sim/` pure and respect the architectural boundaries above.
-3. **Add or update tests:** Include Vitest unit tests under `tests/` for new simulation logic, validation rules, or persistence behavior. Update documentation in `wiki/` or `docs/adr/` when changing behavior, scripts, or architecture.
+3. **Unit tests are expected:** Add or update Vitest unit tests under `tests/` for all new code, bug fixes, and behavioral changes (across `src/sim/`, `src/persistence/`, `src/render/`, `src/ui/`, and `src/main.ts`), mocking browser or PixiJS APIs cleanly when needed. Update documentation in `wiki/` or `docs/adr/` when changing behavior, scripts, or architecture.
 4. **Verify locally:** Run the same checks CI runs:
    ```bash
    npm run typecheck && npm test && npm run build
@@ -239,7 +253,7 @@ Note that the `sync-wiki` workflow runs separately when `wiki/**` changes are pu
    - Summarize what changed, why, and how it was verified.
    - Include `Closes #N` (or `Refs #N` if partial) in the PR description so the issue links properly.
    - Confirm CI passes before requesting review or merging.
-6. **Code review expectations:** Reviewers check correctness, adherence to ADR 0001 boundaries, GPLv3-compatible licensing for any new dependencies, strict TypeScript hygiene, test coverage, and documentation accuracy.
+6. **Code review expectations:** Reviewers check correctness, adherence to ADR 0001 boundaries, GPLv3-compatible licensing for any new dependencies, strict TypeScript hygiene, unit test coverage, and documentation accuracy.
 
 ---
 
